@@ -6,15 +6,15 @@
   <title>Student Registration Form</title>
   <style>
     :root{
-      --bg:#0f172a;           /* slate-900 */
-      --fg:#e2e8f0;           /* slate-200 */
-      --muted:#94a3b8;        /* slate-400 */
-      --card:#111827;         /* gray-900 */
-      --accent:#22c55e;       /* green-500 */
-      --accent-600:#16a34a;   /* green-600 */
-      --danger:#ef4444;       /* red-500 */
-      --ring:#6366f1;         /* indigo-500 */
-      --border:#1f2937;       /* gray-800 */
+      --bg:#0f172a;           
+      --fg:#e2e8f0;           
+      --muted:#94a3b8;       
+      --card:#111827;      
+      --accent:#22c55e;       
+      --accent-600:#16a34a;  
+      --danger:#ef4444;       
+      --ring:#6366f1;        
+      --border:#1f2937;      
     }
 
     * { box-sizing: border-box; }
@@ -116,7 +116,6 @@
 
     .badge{ font-size: 12px; padding: 6px 10px; border-radius: 999px; background: #0b1022; border:1px solid var(--border); color: var(--muted); }
 
-    /* Valid/Invalid rings */
     .field.valid input,
     .field.valid select,
     .field.valid textarea{ border-color: #14532d; box-shadow: inset 0 0 0 1px #14532d; }
@@ -124,11 +123,11 @@
     .field.invalid select,
     .field.invalid textarea{ border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
 
-    /* Toast */
+    
     .toast{ position: fixed; inset: auto 16px 16px auto; background:#0b1022; border:1px solid var(--border); color:var(--fg); padding:14px 16px; border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,.35); opacity:0; transform: translateY(10px); transition: .25s ease; }
     .toast.show{ opacity: 1; transform: translateY(0); }
 
-    /* Modal */
+
     dialog{ border:none; padding:0; border-radius: 16px; background:#0b1022; color:var(--fg); width:min(640px, 92vw); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
     dialog::backdrop{ background: rgba(0,0,0,.6); }
     .modal-head{ padding:18px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
@@ -423,3 +422,4 @@
   </script>
 </body>
 </html>
+
