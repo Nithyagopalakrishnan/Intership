@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Registration Form</title>
+  <style>
+    :root{
+      --bg:#0f172a;           /* slate-900 */
+      --fg:#e2e8f0;           /* slate-200 */
+      --muted:#94a3b8;        /* slate-400 */
+      --card:#111827;         /* gray-900 */
+      --accent:#22c55e;       /* green-500 */
+      --accent-600:#16a34a;   /* green-600 */
+      --danger:#ef4444;       /* red-500 */
+      --ring:#6366f1;         /* indigo-500 */
+      --border:#1f2937;       /* gray-800 */
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 20% 0%, #111827, #0b1227), var(--bg);
+      color: var(--fg);
+      display:flex; align-items:center; justify-content:center;
+      padding: 32px 16px;
+    }
+
+    .container{
+      width:100%;
+      max-width: 880px;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.04);
+      overflow:hidden;
+    }
+
+    .header{
+      padding: 24px clamp(16px, 5vw, 36px);
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .title{font-size: clamp(20px, 2.6vw, 28px); font-weight: 700; letter-spacing: 0.2px;}
+    .subtitle{color: var(--muted); font-size: 14px;}
+
+    form{ padding: 24px clamp(16px, 5vw, 36px); }
+
+    .grid{
+      display:grid; gap:16px;
+      grid-template-columns: repeat(12, 1fr);
+    }
+    .col-6{ grid-column: span 6; }
+    .col-4{ grid-column: span 4; }
+    .col-8{ grid-column: span 8; }
+    .col-12{ grid-column: span 12; }
+    @media (max-width: 780px){
+      .col-6, .col-8, .col-4 { grid-column: span 12; }
+    }
+
+    label{ display:block; font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+
+    .field{ position:relative; }
+
+    input[type="text"], input[type="email"], input[type="tel"], input[type="date"], select, textarea{
+      width:100%;
+      background:#0b1022;
+      border:1px solid var(--border);
+      color: var(--fg);
+      padding: 12px 14px;
+      border-radius: 12px;
+      outline: none;
+      transition: box-shadow .2s, border-color .2s, transform .02s;
+      box-shadow: inset 0 0 0 1px transparent;
+    }
+
+    input:focus, select:focus, textarea:focus{
+      border-color: var(--ring);
+      box-shadow: 0 0 0 3px rgba(99,102,241,.25);
+    }
+
+    .hint{ font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+    .error-text{
+      font-size:12px; color: var(--danger); margin-top: 6px; display:none;
+    }
+    .field.invalid .error-text{ display:block; }
+
+    .affix{
+      position:absolute; right:12px; top:40px; font-size: 18px; opacity:.9; pointer-events:none;
+    }
+
+    .radio-group, .checkbox-group{ display:flex; gap: 12px; flex-wrap: wrap; }
+    .radio, .check{
+      display:flex; align-items:center; gap:8px; background:#0b1022; border:1px solid var(--border); padding:10px 12px; border-radius: 999px;
+      cursor:pointer; user-select:none;
+    }
+    .radio input, .check input{ accent-color: var(--accent); }
+
+    .actions{ display:flex; gap:12px; align-items:center; justify-content:flex-end; margin-top: 8px; }
+
+    .btn{
+      border:1px solid var(--border);
+      padding: 12px 16px; border-radius: 12px; cursor:pointer; font-weight:600;
+      color: var(--fg); background:#0b1022; transition: transform .02s, background .15s, border-color .2s;
+    }
+    .btn:hover{ background:#0d1330; }
+    .btn:active{ transform: translateY(1px); }
+    .btn.primary{ background: linear-gradient(180deg, var(--accent), var(--accent-600)); border-color: transparent; color: #06250f; }
+    .btn.primary:hover{ filter: brightness(.97); }
+
+    .badge{ font-size: 12px; padding: 6px 10px; border-radius: 999px; background: #0b1022; border:1px solid var(--border); color: var(--muted); }
+
+    /* Valid/Invalid rings */
+    .field.valid input,
+    .field.valid select,
+    .field.valid textarea{ border-color: #14532d; box-shadow: inset 0 0 0 1px #14532d; }
+    .field.invalid input,
+    .field.invalid select,
+    .field.invalid textarea{ border-color: var(--danger); box-shadow: inset 0 0 0 1px var(--danger); }
+
+    /* Toast */
+    .toast{ position: fixed; inset: auto 16px 16px auto; background:#0b1022; border:1px solid var(--border); color:var(--fg); padding:14px 16px; border-radius: 12px; box-shadow: 0 12px 36px rgba(0,0,0,.35); opacity:0; transform: translateY(10px); transition: .25s ease; }
+    .toast.show{ opacity: 1; transform: translateY(0); }
+
+    /* Modal */
+    dialog{ border:none; padding:0; border-radius: 16px; background:#0b1022; color:var(--fg); width:min(640px, 92vw); box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+    dialog::backdrop{ background: rgba(0,0,0,.6); }
+    .modal-head{ padding:18px 20px; border-bottom:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; }
+    .modal-body{ padding: 18px 20px; }
+    .kv{ display:grid; grid-template-columns: 160px 1fr; gap: 8px 12px; font-size: 14px; }
+    .kv div{ padding: 6px 0; border-bottom: 1px dashed #1f2937; }
+    .kv b{ color:#cbd5e1; font-weight:600; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card" role="region" aria-labelledby="formTitle">
+      <div class="header">
+        <div>
+          <div id="formTitle" class="title">Student Registration</div>
+          <div class="subtitle">Fill in the details below. Fields marked with <span aria-hidden="true">*</span> are required.</div>
+        </div>
+        <span class="badge" id="formStatus">Draft</span>
+      </div>
+
+      <form id="studentForm" novalidate>
+        <div class="grid" aria-live="polite">
+          <div class="col-6 field" id="f-name">
+            <label for="fullName">Full Name *</label>
+            <input id="fullName" name="fullName" type="text" placeholder="e.g., Ananya Menon" autocomplete="name" required minlength="3" maxlength="60" aria-describedby="err-fullName" />
+            <div class="error-text" id="err-fullName">Name must be 3–60 letters.</div>
+          </div>
+
+          <div class="col-6 field" id="f-email">
+            <label for="email">Email *</label>
+            <input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required aria-describedby="err-email" />
+            <div class="error-text" id="err-email">Enter a valid email address.</div>
+          </div>
+
+          <div class="col-4 field" id="f-phone">
+            <label for="phone">Phone (India) *</label>
+            <input id="phone" name="phone" type="tel" inputmode="numeric" placeholder="10-digit mobile" required aria-describedby="err-phone" />
+            <div class="error-text" id="err-phone">Enter a valid 10‑digit Indian mobile starting with 6–9.</div>
+          </div>
+
+          <div class="col-4 field" id="f-dob">
+            <label for="dob">Date of Birth *</label>
+            <input id="dob" name="dob" type="date" required aria-describedby="err-dob" />
+            <div class="error-text" id="err-dob">Age must be between 10 and 100.</div>
+          </div>
+
+          <div class="col-4 field" id="f-gender">
+            <label>Gender *</label>
+            <div class="radio-group" role="radiogroup" aria-describedby="err-gender">
+              <label class="radio"><input type="radio" name="gender" value="Female" required> Female</label>
+              <label class="radio"><input type="radio" name="gender" value="Male" required> Male</label>
+              <label class="radio"><input type="radio" name="gender" value="Other" required> Other</label>
+            </div>
+            <div class="error-text" id="err-gender">Please select a gender.</div>
+          </div>
+
+          <div class="col-6 field" id="f-course">
+            <label for="course">Course *</label>
+            <select id="course" name="course" required aria-describedby="err-course">
+              <option value="" selected disabled>Choose a course</option>
+              <option value="B.Sc Computer Science">B.Sc Computer Science</option>
+              <option value="BCA">BCA</option>
+              <option value="B.Tech CSE">B.Tech CSE</option>
+              <option value="MCA">MCA</option>
+              <option value="M.Sc Data Science">M.Sc Data Science</option>
+            </select>
+            <div class="error-text" id="err-course">Select a course.</div>
+          </div>
+
+          <div class="col-3 field" id="f-roll">
+            <label for="roll">Roll No. *</label>
+            <input id="roll" name="roll" type="text" placeholder="e.g., CS23A042" required minlength="3" maxlength="12" aria-describedby="err-roll" />
+            <div class="error-text" id="err-roll">3–12 chars, letters & digits only.</div>
+          </div>
+
+          <div class="col-3 field" id="f-join">
+            <label for="joinDate">Enrollment Date *</label>
+            <input id="joinDate" name="joinDate" type="date" required aria-describedby="err-joinDate" />
+            <div class="error-text" id="err-joinDate">Must be today or in the past.</div>
+          </div>
+
+          <div class="col-12 field" id="f-address">
+            <label for="address">Address *</label>
+            <textarea id="address" name="address" rows="3" placeholder="House no, street, city, state" required minlength="10" maxlength="160" aria-describedby="err-address"></textarea>
+            <div class="error-text" id="err-address">Address must be 10–160 characters.</div>
+          </div>
+
+          <div class="col-12 field" id="f-terms">
+            <label class="check"><input type="checkbox" id="terms" required> I confirm the information provided is accurate. *</label>
+            <div class="error-text" id="err-terms">You must confirm to continue.</div>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button type="reset" class="btn" id="resetBtn" aria-label="Reset form">Reset</button>
+          <button type="submit" class="btn primary" id="submitBtn" aria-label="Submit form">Submit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="resultModal" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div id="modalTitle" class="title" style="font-size:20px">Submission Successful</div>
+      <button class="btn" onclick="closeModal()" aria-label="Close">Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="kv" id="kv"></div>
+    </div>
+  </dialog>
+
+  <script>
+    const form = document.getElementById('studentForm');
+    const toast = document.getElementById('toast');
+    const statusBadge = document.getElementById('formStatus');
+
+    const fields = {
+      fullName: document.getElementById('fullName'),
+      email: document.getElementById('email'),
+      phone: document.getElementById('phone'),
+      dob: document.getElementById('dob'),
+      gender: () => form.querySelector('input[name="gender"]:checked'),
+      course: document.getElementById('course'),
+      roll: document.getElementById('roll'),
+      joinDate: document.getElementById('joinDate'),
+      address: document.getElementById('address'),
+      terms: document.getElementById('terms'),
+    };
+
+    // Helpers
+    const showToast = (msg) => {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    };
+
+    const setFieldState = (id, ok) => {
+      const wrap = document.getElementById(id);
+      wrap.classList.remove('valid', 'invalid');
+      wrap.classList.add(ok ? 'valid' : 'invalid');
+      const input = wrap.querySelector('input, select, textarea');
+      input.setAttribute('aria-invalid', String(!ok));
+    };
+
+    const isAlphaSpace = (s) => /^[A-Za-z][A-Za-z\s'.-]{1,58}[A-Za-z]$/.test(s.trim());
+    const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
+    const isPhoneIN = (s) => /^[6-9]\d{9}$/.test(s.trim());
+    const isRoll = (s) => /^[A-Za-z0-9]{3,12}$/.test(s.trim());
+    const ageFromDOB = (iso) => {
+      const d = new Date(iso);
+      if (isNaN(d)) return NaN;
+      const today = new Date();
+      let age = today.getFullYear() - d.getFullYear();
+      const m = today.getMonth() - d.getMonth();
+      if (m < 0 || (m === 0 && today.getDate() < d.getDate())) age--;
+      return age;
+    };
+
+    const dateIsPastOrToday = (iso) => {
+      const d = new Date(iso);
+      if (isNaN(d)) return false;
+      const today = new Date();
+      d.setHours(0,0,0,0); today.setHours(0,0,0,0);
+      return d.getTime() <= today.getTime();
+    };
+
+    const validate = {
+      fullName(){
+        const v = fields.fullName.value;
+        const ok = v.length >= 3 && v.length <= 60 && isAlphaSpace(v);
+        setFieldState('f-name', ok); return ok;
+      },
+      email(){
+        const ok = isEmail(fields.email.value);
+        setFieldState('f-email', ok); return ok;
+      },
+      phone(){
+        const ok = isPhoneIN(fields.phone.value);
+        setFieldState('f-phone', ok); return ok;
+      },
+      dob(){
+        const age = ageFromDOB(fields.dob.value);
+        const ok = Number.isFinite(age) && age >= 10 && age <= 100;
+        setFieldState('f-dob', ok); return ok;
+      },
+      gender(){
+        const ok = !!fields.gender();
+        setFieldState('f-gender', ok); return ok;
+      },
+      course(){
+        const ok = !!fields.course.value;
+        setFieldState('f-course', ok); return ok;
+      },
+      roll(){
+        const ok = isRoll(fields.roll.value);
+        setFieldState('f-roll', ok); return ok;
+      },
+      joinDate(){
+        const ok = dateIsPastOrToday(fields.joinDate.value);
+        setFieldState('f-join', ok); return ok;
+      },
+      address(){
+        const v = fields.address.value.trim();
+        const ok = v.length >= 10 && v.length <= 160;
+        setFieldState('f-address', ok); return ok;
+      },
+      terms(){
+        const ok = fields.terms.checked;
+        setFieldState('f-terms', ok); return ok;
+      }
+    };
+
+    // Attach realtime validation
+    fields.fullName.addEventListener('input', () => validate.fullName());
+    fields.email.addEventListener('input', () => validate.email());
+    fields.phone.addEventListener('input', () => validate.phone());
+    fields.dob.addEventListener('change', () => validate.dob());
+    form.querySelectorAll('input[name="gender"]').forEach(r => r.addEventListener('change', () => validate.gender()));
+    fields.course.addEventListener('change', () => validate.course());
+    fields.roll.addEventListener('input', (e) => { e.target.value = e.target.value.toUpperCase(); validate.roll(); });
+    fields.joinDate.addEventListener('change', () => validate.joinDate());
+    fields.address.addEventListener('input', () => validate.address());
+    fields.terms.addEventListener('change', () => validate.terms());
+
+    // Init max for DOB (optional) and JoinDate
+    (function initDates(){
+      const today = new Date();
+      const isoToday = today.toISOString().slice(0,10);
+      fields.joinDate.max = isoToday;
+      fields.dob.max = isoToday;
+    })();
+
+    form.addEventListener('input', () => {
+      statusBadge.textContent = 'Editing…';
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      // Clear UI states
+      form.querySelectorAll('.field').forEach(w => w.classList.remove('valid','invalid'));
+      statusBadge.textContent = 'Draft';
+      showToast('Form reset');
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      // Run all validations
+      const ok = Object.values(validate).every(fn => fn());
+      if(!ok){
+        showToast('Please fix the highlighted fields.');
+        // Focus the first invalid field
+        const firstInvalid = form.querySelector('.field.invalid input, .field.invalid select, .field.invalid textarea');
+        if(firstInvalid) firstInvalid.focus({preventScroll:false});
+        return;
+      }
+      // Success: build summary and show modal
+      const gender = fields.gender()?.value || '';
+      const data = {
+        'Full Name': fields.fullName.value.trim(),
+        'Email': fields.email.value.trim(),
+        'Phone': fields.phone.value.trim(),
+        'Date of Birth': fields.dob.value,
+        'Age (years)': ageFromDOB(fields.dob.value),
+        'Gender': gender,
+        'Course': fields.course.value,
+        'Roll No.': fields.roll.value.trim(),
+        'Enrollment Date': fields.joinDate.value,
+        'Address': fields.address.value.trim(),
+      };
+      renderKV(data);
+      document.getElementById('resultModal').showModal();
+      statusBadge.textContent = 'Submitted';
+      showToast('Submitted successfully!');
+      form.reset();
+      form.querySelectorAll('.field').forEach(w => w.classList.remove('valid','invalid'));
+    });
+
+    function renderKV(obj){
+      const wrap = document.getElementById('kv');
+      wrap.innerHTML = '';
+      for(const [k,v] of Object.entries(obj)){
+        const key = document.createElement('div'); key.innerHTML = `<b>${k}</b>`;
+        const val = document.createElement('div'); val.textContent = String(v ?? '');
+        wrap.appendChild(key); wrap.appendChild(val);
+      }
+    }
+
+    function closeModal(){
+      document.getElementById('resultModal').close();
+    }
+  </script>
+</body>
+</html>
